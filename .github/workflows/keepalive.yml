@@ -1,0 +1,32 @@
+# Mantiene despierta la base de Supabase (el plan gratuito la pausa tras 7 días sin uso).
+# Usa la URL y la llave pública que ya vienen en index.html; no agrega secretos.
+name: Keep-alive Supabase
+
+on:
+  schedule:
+    - cron: '17 14 */3 * *'   # cada 3 días, 8:17 am hora de Guadalajara
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar la base
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' index.html | head -1)
+          KEY=$(grep -oE 'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+' index.html | head -1)
+          test -n "$URL" && test -n "$KEY"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -m 30 \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            "$URL/rest/v1/miembros?select=id&limit=1")
+          echo "Respuesta: $code"
+          test "$code" = "200"
+      - name: Evitar que GitHub apague esta tarea por 60 días sin cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable keepalive.yml --repo "$GITHUB_REPOSITORY"

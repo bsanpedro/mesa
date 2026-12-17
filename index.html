@@ -59,7 +59,7 @@ header.top .wrap{padding-block:22px 20px;display:flex;flex-wrap:wrap;gap:16px;al
 .btn:disabled{opacity:.5;cursor:default}
 
 /* Indicadores */
-.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:-1px;padding-block:18px 6px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-1px;padding-block:18px 6px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:44px}
 .stat .n{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat .l{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
@@ -79,7 +79,7 @@ header.top .wrap{padding-block:22px 20px;display:flex;flex-wrap:wrap;gap:16px;al
 .linkbtn{background:none;border:0;color:var(--blue);font-weight:700;padding:4px}
 
 /* Tablero */
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-block:6px 28px;align-items:start}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-block:6px 28px;align-items:start}
 .col{background:var(--soft);border-radius:12px;padding:10px;min-width:0}
 .col h2{margin:4px 6px 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .col h2 .dot{width:9px;height:9px;border-radius:50%}
@@ -119,7 +119,7 @@ dialog::backdrop{background:rgba(5,10,25,.55)}
 .dlg-head .x{margin-left:auto;background:var(--soft);border:0;border-radius:8px;min-width:44px;min-height:44px;font-size:20px;line-height:1}
 .dlg-body{padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:18px}
 .dlg-foot{padding:12px 20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .seg button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 6px;font-size:12.5px;font-weight:700;min-height:44px}
 .seg button.on{color:#fff;border-color:transparent}
 .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -277,7 +277,7 @@ img{max-width:100%}
       <li><b>Cada quien ve todas las actividades de las categorías que tiene asignadas</b> (por ejemplo, Cumplimiento), sin importar quién sea el responsable, además de las suyas. No ve las de otras categorías. Bernardo ve todas.</li>
       <li><b>Cualquier miembro puede dar de alta sus propias actividades</b> con el botón "+ Nueva actividad".</li>
       <li><b>Al empezar, se mueve a "En proceso"</b> y los avances se anotan en la bitácora.</li>
-      <li><b>Si falta un pago, una firma o una decisión de Bernardo</b>, se pasa a "Pendiente actividad del CEO". Si es un pago, se capturan beneficiario, monto y referencia. El equipo no paga nada.</li>
+      <li><b>Si falta un pago, una firma o una decisión de Bernardo</b>, se anota en la bitácora y la actividad sigue "En proceso". Si es un pago, se capturan beneficiario, monto y referencia. El equipo no paga nada.</li>
       <li><b>Para cerrar una actividad hay que subir el comprobante</b>, acuse o foto del trámite terminado.</li>
       <li><b>Las actividades recurrentes</b> (luz, agua, predial, reportes periódicos) se crean solas para el siguiente periodo al cerrarse.</li>
       <li><b>Por seguridad</b>, la sesión se cierra al cerrar el navegador o tras 60 minutos sin actividad.</li>
@@ -294,7 +294,6 @@ const SB_URL='https://fdmppptsixxjjzxgzfdp.supabase.co',SB_KEY='eyJhbGciOiJIUzI1
 const ST=[
   {k:'pendiente',n:'Asignado',c:'--st-pendiente'},
   {k:'proceso',n:'En proceso',c:'--st-proceso'},
-  {k:'espera',n:'Pendiente actividad del CEO',c:'--st-espera'},
   {k:'hecho',n:'Terminado',c:'--st-hecho'}];
 const CATS=['Personal','Empresas','Cumplimiento','Jurídico','Comercial','Supervisión'];
 const ROLE_CAT={'Oficial de Cumplimiento':'Cumplimiento','Jurídico':'Jurídico','Coordinación Comercial':'Comercial','Supervisión de Obra':'Supervisión'};
@@ -338,13 +337,14 @@ const catPicker=(pref,sel)=>`<div class="cpbox" id="${pref}_cats">${CATS.map((c,
 const pickedCats=pref=>[...document.querySelectorAll('#'+pref+'_cats input:checked')].map(i=>i.value);
 
 /* ---------- Datos ---------- */
-const fromRow=r=>({id:r.id,titulo:r.titulo,categoria:r.categoria,prioridad:r.prioridad,fechaLimite:r.fecha_limite||'',recurrencia:r.recurrencia||'',detalle:r.detalle||'',estatus:r.estatus,responsable:r.responsable,creada:r.creada,creadaPor:r.creada_por,terminadaEn:r.terminada_en||'',siguienteCreada:r.siguiente_creada,pago:r.pago||{},documentos:r.documentos||[],evidencias:r.evidencias||[],notas:r.notas||[]});
+const fromRow=r=>({id:r.id,titulo:r.titulo,categoria:r.categoria,prioridad:r.prioridad,fechaLimite:r.fecha_limite||'',recurrencia:r.recurrencia||'',detalle:r.detalle||'',estatus:r.estatus==='espera'?'proceso':r.estatus,responsable:r.responsable,creada:r.creada,creadaPor:r.creada_por,terminadaEn:r.terminada_en||'',siguienteCreada:r.siguiente_creada,pago:r.pago||{},documentos:r.documentos||[],evidencias:r.evidencias||[],notas:r.notas||[]});
 const cur=()=>tasks.find(t=>t.id===openId);
 const sysNote=texto=>({autor:'sistema',autorNombre:'Sistema',texto:(isAdmin?'Bernardo':me.nombre)+': '+texto,fecha:nowISO()});
 async function upd(id,patch){const{error}=await sb.from('tareas').update(patch).eq('id',id);if(error)throw error}
 async function guard(fn){if(busy)return;busy=true;try{await fn()}catch(e){console.error(e);toast(e&&e.message&&/^[A-ZÁÉÍÓÚÑ¿]/.test(e.message)&&!/JWT|fetch|violates|Failed/.test(e.message)?e.message:'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.')}finally{busy=false}}
 async function reload(){
   const[t,m]=await Promise.all([sb.from('tareas').select('*').order('creada'),sb.from('miembros').select('*').order('nombre')]);
+  if(isAdmin&&t.data&&t.data.some(r=>r.estatus==='espera')){for(const r of t.data.filter(r=>r.estatus==='espera')){r.estatus='proceso';r.notas=[...(r.notas||[]),sysNote('cambió el estatus a "En proceso" (se eliminó "Pendiente actividad del CEO")')];try{await upd(r.id,{estatus:'proceso',notas:r.notas})}catch(e){console.error(e)}}}
   if(t.error||m.error){console.error(t.error||m.error);return}
   tasks=t.data.map(fromRow);team=m.data;tasksLoaded=true;
   const yo=team.find(x=>x.id===me.id);
@@ -431,7 +431,6 @@ function statDefs(){
     {k:'late',l:'Vencidos',cls:'alert',f:t=>t.estatus!=='hecho'&&t.fechaLimite&&daysTo(t.fechaLimite)<0},
     {k:'soon',l:'Vencen hoy o mañana',cls:'soon',f:t=>t.estatus!=='hecho'&&t.fechaLimite&&daysTo(t.fechaLimite)>=0&&daysTo(t.fechaLimite)<=1},
     {k:'week',l:'Vencen en los próximos 7 días',cls:'',f:t=>t.estatus!=='hecho'&&t.fechaLimite&&daysTo(t.fechaLimite)>=0&&daysTo(t.fechaLimite)<=7},
-    {k:'wait',l:isAdmin?'Te toca a ti':'Pendiente actividad del CEO',cls:'wait',f:t=>t.estatus==='espera'},
     {k:'done',l:'Terminados este mes',cls:'done',f:t=>t.estatus==='hecho'&&inMonth(t.terminadaEn)}
   ].map(s=>({...s,n:base.filter(s.f).length}));
 }
@@ -479,7 +478,7 @@ function card(t){
     <div class="row"><span class="tag">${esc(t.categoria)}</span>${t.prioridad==='Urgente'?'<span class="tag urg">Urgente</span>':''}</div>
     <div class="t">${esc(t.titulo)}</div>
     <div class="row">Responsable: ${esc(respLabel(t))}</div>
-    ${t.estatus==='espera'&&(p.monto||p.beneficiario)?`<div class="pay">Pagar ${esc(mxn(p.monto))}${p.beneficiario?' · '+esc(p.beneficiario):''}</div>`:''}
+    ${t.estatus!=='hecho'&&(p.monto||p.beneficiario)?`<div class="pay">Pagar ${esc(mxn(p.monto))}${p.beneficiario?' · '+esc(p.beneficiario):''}</div>`:''}
     <div class="row"><span class="due ${dueClass(t)}">${esc(dueLabel(t))}</span>${bits.length?'<span>· '+esc(bits.join(' · '))+'</span>':''}</div>
   </button>`;
 }
